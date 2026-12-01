@@ -22,7 +22,9 @@ cpanm Plack HTTP::Message
 prove -lv t
 ```
 
-On Strawberry Perl 5.42.2 with Plack 1.0057, the 40 checks passed with both HTTP::Tiny 0.092 and 0.096. A control test intercepts any attempt to open a socket. Calling a client's own `post` with ordinary `Plack::Test` present reaches that guard and returns 599. The scoped adapter sends the same request to PSGI and returns 201. The request and response preserve a NUL byte, `0xFF` and CRLF.
+On Strawberry Perl 5.42.2 with Plack 1.0057, the 47 checks passed with both HTTP::Tiny 0.092 and 0.096. A control test intercepts any attempt to open a socket. Calling a client's own `post` with ordinary `Plack::Test` present reaches that guard and returns 599. The scoped adapter sends the same request to PSGI and returns 201. The request and response preserve a NUL byte, `0xFF` and CRLF.
+
+The second test runs the `mirror` method from CPAN.pm's `CPAN::HTTP::Client`. On the first call it writes the returned bytes to a temporary file. On the second it sends `If-Modified-Since`, receives 304 and keeps the original bytes. Both requests go through the library's own HTTP::Tiny object. This test requires CPAN.pm.
 
 The suite also covers form encoding, a 303 redirect, repeated response headers, data callbacks and restoration of the original client after a scope exits. The prototype installs a temporary in-process handle using a private HTTP::Tiny method. It buffers bodies and runs the app synchronously. All clients in the active scope see the same application. Those details matter when evaluating support for another HTTP::Tiny release or a test suite that mixes several origins.
 
